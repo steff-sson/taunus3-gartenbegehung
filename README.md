@@ -81,23 +81,31 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # Service neu starten
-sudo systemctl restart taunus3-gartenbegehung
+systemctl --user restart taunus3-gartenbegehung
 ```
 
-### 3. systemd-Service einrichten
+### 3. systemd-Service einrichten (User-Unit)
 
-Die Service-Vorlage liegt im Repo: `gartenbegehung.service.template`. Platzhalter ersetzen und auf dem Server installieren:
+Die Service-Vorlage liegt im Repo: `gartenbegehung.service.template`. Als User-Unit installieren (kein root nötig, Linger muss aktiv sein):
 
 ```bash
-sudo cp gartenbegehung.service.template /etc/systemd/system/taunus3-gartenbegehung.service
-sudo systemctl daemon-reload
-sudo systemctl enable --now taunus3-gartenbegehung
+sed "s|<APP_DIR>|$PWD|g" gartenbegehung.service.template > ~/.config/systemd/user/taunus3-gartenbegehung.service
+systemctl --user daemon-reload
 ```
+
+Die App läuft nur saisonal zur Gartenbegehung (Mai/Juni):
+
+```bash
+systemctl --user start taunus3-gartenbegehung    # Saisonbeginn
+systemctl --user stop taunus3-gartenbegehung     # Saisonende
+```
+
+Bewusst nicht `enable`: nach einem Reboot startet die App nicht automatisch. Für die Saison optional `enable --now` / danach `disable --now`.
 
 Prüfen mit:
 ```bash
-sudo systemctl status taunus3-gartenbegehung
-sudo journalctl -u taunus3-gartenbegehung -f
+systemctl --user status taunus3-gartenbegehung
+journalctl --user -u taunus3-gartenbegehung -f
 ```
 
 ---
