@@ -80,6 +80,7 @@ def test_items_have_required_fields():
             assert "type" in item
             assert "label" in item
             assert "output_text" in item
+            assert "abmahnung_text" in item
 
 
 def test_get_item_by_id():

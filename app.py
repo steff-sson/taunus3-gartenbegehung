@@ -146,7 +146,13 @@ def form():
                 if output:
                     session["details"].append(output)
                     if session["abmahnung"] and item_id not in ABMAHNUNG_EXCLUDE:
-                        session["abmahnung_items"].append(output)
+                        abm_text = item.get("abmahnung_text", "").strip()
+                        if abm_text == "__AUSLASSEN__":
+                            pass
+                        elif abm_text:
+                            session["abmahnung_items"].append(abm_text)
+                        else:
+                            session["abmahnung_items"].append(output)
 
         weiteres = request.form.get("weiteres", "").strip()
         if weiteres:
@@ -173,6 +179,7 @@ def preview():
             "Drittelung", "Drittelung_Text",
             "Unkraut", "Unkraut_Text",
             "Details",
+            "Abmahnung_Details",
             "Abmahnung", "Abmahnung_Level", "Frist",
         ]
 
@@ -187,7 +194,7 @@ def preview():
                 with open(csv_file, "w", newline="", encoding="utf-8") as f:
                     writer = csv.writer(f, delimiter=";")
                     writer.writerow(header)
-                    MAPPING = {0:0, 1:1, 2:2, 3:3, 4:5, 5:7, 6:9, 7:10}
+                    MAPPING = {0:0, 1:1, 2:2, 3:3, 4:5, 5:7, 6:9, 7:11}
                     for old_row in old_rows:
                         new_row = [""] * len(header)
                         if len(old_row) <= 8:
@@ -215,6 +222,7 @@ def preview():
             session.get("unkraut_id", ""),
             session.get("unkraut", ""),
             session.get("details", []),
+            session.get("abmahnung_items", []),
             session.get("abmahnung", ""),
             session.get("abmahnung_level", ""),
             session.get("frist", ""),
@@ -428,15 +436,20 @@ def generate_all():
             session["abmahnung"] = True
             session["abmahnung_level"] = row.get("Abmahnung_Level", "abmahnung_erste")
 
-            abm_items = []
-            for detail in session["details"]:
-                abm_items.append(detail)
-            for text in [
-                row.get("Drittelung_Text", ""),
-                row.get("Unkraut_Text", ""),
-            ]:
-                if text and "Keine Anmerkungen" not in text:
-                    abm_items.append(text)
+            abm_text_raw = row.get("Abmahnung_Details", "")
+            if abm_text_raw:
+                try:
+                    abm_items = ast.literal_eval(abm_text_raw)
+                except (ValueError, SyntaxError):
+                    abm_items = []
+            else:
+                abm_items = list(session["details"])
+                for text in [
+                    row.get("Drittelung_Text", ""),
+                    row.get("Unkraut_Text", ""),
+                ]:
+                    if text and "Keine Anmerkungen" not in text:
+                        abm_items.append(text)
             session["abmahnung_items"] = abm_items
 
             abm_pdf_name = f"{jahr}-Parzelle-{row.get('Parzelle', 'x')}---{str(i).zfill(3)}-Abmahnung.pdf"

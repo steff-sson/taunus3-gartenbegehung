@@ -10,3 +10,6 @@ build/
 .venv/
 venv-BAK/
 gartenbegehung-*.csv
+# Vereinsdaten (personenbezogen, nur lokal)
+static/bak/
+static/pdf/

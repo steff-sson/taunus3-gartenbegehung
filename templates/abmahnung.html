@@ -24,7 +24,7 @@
 </p>
 
 <p>
-  hiermit mahnen wir Sie ab, da Sie die Verpflichtungen, die die Nutzung des Kleingartens im Sinne des Bundeskleingartengesetzes vorsehen, nicht unerheblich verletzen.{% if level != 'abmahnung_dritte' %} Um einer weiteren Mahnung vorzubeugen fordern wir Sie dazu auf, folgende Pflichtverletzungen bis zum {{session.get('frist', '')}} abzustellen:{% endif %}
+  hiermit mahnen wir Sie ab, da Sie die Verpflichtungen, die die Nutzung des Kleingartens im Sinne des Bundeskleingartengesetzes vorsehen, nicht unerheblich verletzen.{% if level != 'abmahnung_dritte' %} Um einer weiteren Mahnung vorzubeugen fordern wir Sie dazu auf, folgende Pflichtverletzungen bis zum {{session.get('frist') or ''}} abzustellen:{% endif %}
 </p>
 
 <ul style="margin-bottom:12px">
